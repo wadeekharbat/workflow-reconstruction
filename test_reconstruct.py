@@ -40,7 +40,7 @@ class ReconstructionTests(unittest.TestCase):
         ordered = analyze(rows, order_column="sequence")
         self.assertEqual(ordered["ambiguous_cases"], 0)
         self.assertEqual(ordered["transitions"], [
-            {"from": "Opened", "to": "Review", "count": 1, "median_elapsed_seconds": 0},
+            {"from": "Opened", "to": "Review", "count": 1, "distinct_cases": 1, "median_elapsed_seconds": 0},
         ])
 
     def test_unknown_stage_does_not_bridge_a_gap(self):

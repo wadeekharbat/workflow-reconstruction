@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which transition comes first? | Wadee Kharbat</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#112f32;font:16px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:32px 5%}header,footer,.line,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{font-size:13px;font-weight:600}header{border-bottom:1px solid #c6d1cb;padding-bottom:18px}small,.tag{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.tag{color:#00685d}h1{font:normal clamp(36px,5vw,60px)/1.06 Georgia,serif;letter-spacing:-.04em;margin:35px 0 14px}p{margin:8px 0 20px}section{display:grid;grid-template-columns:1.5fr 1fr;margin:28px 0 20px;background:white;border-radius:16px;overflow:hidden}article,aside{padding:clamp(18px,3vw,32px);min-width:0}aside{background:#123839;color:#effff8}aside small{color:#a0e7ce}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}button:focus-visible{outline:3px solid #e89924;outline-offset:2px}.tabs{background:#eef2ef;border-radius:10px;padding:4px;gap:3px;margin:12px 0 24px}.tabs button{flex:1;padding:10px 6px;font-weight:650;font-size:14px;border-radius:8px}.tabs button[aria-pressed=true]{background:#00685d;color:white}.row{width:100%;text-align:left;padding:10px 8px 15px;border-radius:8px;font-size:15px}.row[aria-pressed=true],.row:hover{background:#edf6f2}.track{display:block;margin-top:8px;background:#e4eae6;border-radius:5px}.track i{display:block;height:9px;background:#117e70;border-radius:5px}h2{font-size:22px;line-height:1.2;margin:14px 0}#note{font-size:15px}#rows{border-top:1px solid #50716c;padding:15px 0;font-size:14px}#rows div{display:flex;justify-content:space-between;gap:6px;margin-top:10px}a{color:inherit}summary{cursor:pointer;font-weight:600}details{font-size:14px}footer{border-top:1px solid #c6d1cb;padding-top:18px;margin-top:26px}@media(max-width:720px){section{grid-template-columns:1fr}main{padding:20px 4%}.row{font-size:14px}}
+</style>
+<main><header><b>Wadee Kharbat</b><span class="tag">Workflow Reconstruction</span></header>
+<h1>One busy ticket or a wider issue?</h1>
+<p>Four synthetic tickets, 16 updates. Switch the ranking to see how one looping ticket changes which handoff looks busiest.</p>
+<section><article><small>Rank transitions by</small>
+<div class="tabs"><button id="count" aria-pressed="true">Occurrences</button><button id="distinct_cases" aria-pressed="false">Distinct tickets</button></div>
+<div id="chart"></div><p style="font-size:13px;margin:14px 0 0">Select a bar to inspect a source example.</p></article>
+<aside aria-live="polite"><small id="label"></small><h2 id="name"></h2><p id="note"></p><div id="rows"></div></aside></section>
+<p id="takeaway" aria-live="polite"></p>
+<details><summary>How the example works</summary><p>Ticket 101 moves from Review to Waiting five times, returning four times. Tickets 102, 103 and 104 each move from Waiting to Resolved once. A ticket counts once per direction in the distinct view. Bars are scaled to the largest value in each view.</p><p>The Python analyzer generated these results from examples/service.csv. Lines include the header. The displayed example is the first longest interval for that transition. All timestamps are UTC. The example illustrates counting choices and cannot establish actual service performance.</p></details>
+<footer><span>Python · CSV analysis · Interactive example</span><a href="https://github.com/wadeekharbat/workflow-reconstruction">Original project on GitHub ↗</a></footer></main>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id)
+function draw(key){
+const freq=key==='count', list=[...data.transitions].sort((a,b)=>b[key]-a[key])
+for(const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-pressed',b.id===key)
+el('chart').replaceChildren()
+function inspect(t,index){
+const n=t.distinct_cases,ex=t.example
+Array.from(el('chart').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+el('label').textContent='Rank '+(index+1)+'  /  '+(freq?'Occurrences':'Distinct tickets')
+el('name').textContent=t.from+' → '+t.to
+el('note').textContent=t.count+' occurrences across '+n+' of '+data.analyzed_cases+' tickets. '+(n===t.count?'Each ticket made this transition once.':(t.count-n)+' were repeats on the same ticket.')
+el('rows').innerHTML='<small>Ticket '+ex.case+' · CSV evidence</small>'+ex.records.map(r=>'<div><span>Line '+r.line+'</span><b>'+r.stage+'</b><span>'+r.time.slice(11,16)+'</span></div>').join('')
+}
+list.forEach((t,i)=>{
+const b=document.createElement('button');b.className='row'
+b.innerHTML='<span class="line"><b>'+t.from+' → '+t.to+'</b><strong>'+t[key]+'</strong></span><span class="track"><i style="width:'+100*t[key]/list[0][key]+'%"></i></span>'
+b.onclick=()=>inspect(t,i);el('chart').append(b)})
+inspect(list[0],0)
+el('takeaway').textContent=freq?'Investigating repeat work? Start with ticket 101. It accounts for every move from Review to Waiting.':'Looking for the widest reach? Waiting to Resolved touches three tickets. Check those handoffs before drawing conclusions about delays.'
+}
+for(const b of document.querySelectorAll('.tabs button')) b.onclick=()=>draw(b.id)
+draw('count')
+</script></html>

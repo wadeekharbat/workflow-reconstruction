@@ -75,6 +75,7 @@ def read_cases(stream, case_column, stage_column, time_column, time_format=None,
 
 def reconstruct(cases, inspect_case=None, unknown_stages=(), *, include_examples=False):
     transitions = defaultdict(list)
+    case_counts = Counter()
     examples = {}
     returns = Counter()
     ambiguous_cases = 0
@@ -113,17 +114,20 @@ def reconstruct(cases, inspect_case=None, unknown_stages=(), *, include_examples
                 changes.append(entry)
 
         seen = {changes[0].stage}
+        observed_edges = set()
         had_return = False
         for first, second in zip(changes, changes[1:]):
             gap = (second.time - first.time).total_seconds()
             edge = (first.stage, second.stage)
             transitions[edge].append(gap)
+            observed_edges.add(edge)
             if include_examples and (edge not in examples or gap > examples[edge][0]):
                 examples[edge] = (gap, case_id, first, second)
             if second.stage in seen:
                 returns[second.stage] += 1
                 had_return = True
             seen.add(second.stage)
+        case_counts.update(observed_edges)
         cases_with_returns += had_return
 
         if case_id == inspect_case:
@@ -142,7 +146,7 @@ def reconstruct(cases, inspect_case=None, unknown_stages=(), *, include_examples
         cases_with_stage_returns=cases_with_returns,
         stage_returns=dict(returns.most_common()),
         transitions=[
-            {"from": first, "to": second, "count": len(gaps),
+            {"from": first, "to": second, "count": len(gaps), "distinct_cases": case_counts[first, second],
              "median_elapsed_seconds": median(gaps)}
             for (first, second), gaps in sorted(
                 transitions.items(), key=lambda item: (-len(item[1]), item[0])

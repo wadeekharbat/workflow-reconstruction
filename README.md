@@ -4,6 +4,12 @@ Use a CSV export to see where work spent time between recorded stages and which 
 
 ![Workflow Reconstruction showing the Queued to Running transition and its source CSV rows](./image.png)
 
+## Try the offline example
+
+Open Workflow_Demo.html in a browser. Switch from Occurrences to Distinct tickets. Review to Waiting happens five times on one ticket. Waiting to Resolved happens three times across three tickets. The ranking changes with the question. Select a bar to inspect the source lines.
+
+This static illustration uses only four synthetic tickets. Run python build_demo.py to regenerate examples/service.csv and the page. For independent SQLite checks on 1,000 generated cases, run python verify_workflow.py --compare . from this trusted checkout. These checks do not reproduce the UCI run.
+
 ## Use the local browser app
 
 Run this from the project folder with Python 3.11 or newer. No packages are needed.
@@ -82,6 +88,14 @@ The app builds one timeline per case and collapses consecutive observations of t
 ## Contribute a workflow
 
 Describe who uses it, what decision they need to make, and which records can answer it. Include a shareable anonymized or synthetic CSV, the column mapping, and one expected timeline and interval that a reviewer can reproduce. State what the export omits and attribute any external data. A new example can use the existing CSV input. Add a converter when the source cannot map directly. Keep private tickets, credentials, and customer data out of submissions.
+
+## How many cases were affected?
+
+Open the built-in example. Queued to Running occurs three times but only two runs are involved. One run queued twice. Choose Cases in the sort menu, then select the transition to see the number of affected cases and repeat occurrences. Switch to Occurrences for total volume. Median elapsed time still uses all observed transitions.
+
+Use Cases to prioritize reach and Occurrences to understand workload. One case may appear under several transitions, so percentages across rows should not be added. A return to a previous stage and a repeated directed transition are different measures. Neither establishes a process failure.
+
+The local Python API adds distinct_cases per transition. Cases with unmapped stages or ambiguous ordering stay outside the denominator. Run python -m unittest -v from this folder for the domain and HTTP checks. The server runs on loopback only.
 
 ## Existing tools
 

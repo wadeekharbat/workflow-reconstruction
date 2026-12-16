@@ -138,6 +138,11 @@ function showEvidence(transition, scrollToEvidence) {
   byId("evidence-empty").hidden = true;
   byId("evidence-body").hidden = false;
   byId("evidence-transition").textContent = transitionName(transition);
+  const { count, distinct_cases: cases } = transition;
+  const repeats = count - cases;
+  byId("case-reach").textContent =
+    `${number.format(cases)} of ${number.format(report.analyzed_cases)} analyzed cases. ` +
+    `${number.format(repeats)} repeat ${repeats === 1 ? "occurrence" : "occurrences"} beyond the first per case.`;
   const { example } = transition;
   byId("evidence-case").textContent = example.case;
   byId("evidence-elapsed").textContent = formatElapsed(example.elapsed_seconds);
@@ -159,8 +164,11 @@ function showEvidence(transition, scrollToEvidence) {
 function renderTransitions() {
   const transitions = sort.value === "duration"
     ? [...report.transitions].sort((a, b) => b.median_elapsed_seconds - a.median_elapsed_seconds)
-    : report.transitions;
+    : sort.value === "cases"
+      ? [...report.transitions].sort((a, b) => b.distinct_cases - a.distinct_cases)
+      : report.transitions;
   const body = byId("transition-rows");
+  body.closest("table").querySelectorAll("th")[1].textContent = sort.value === "cases" ? "Cases" : "Occurrences";
   body.replaceChildren();
   for (const transition of transitions.slice(0, visibleCount)) {
     const row = body.insertRow();
@@ -176,7 +184,7 @@ function renderTransitions() {
       showEvidence(transition, event.detail > 0 && narrowLayout.matches);
     });
     row.insertCell().append(button);
-    row.insertCell().textContent = number.format(transition.count);
+    row.insertCell().textContent = number.format(sort.value === "cases" ? transition.distinct_cases : transition.count);
     row.insertCell().textContent = formatElapsed(transition.median_elapsed_seconds);
   }
   byId("empty").hidden = transitions.length > 0;
